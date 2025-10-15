@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solar EV Charging Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(to right, #c3e8ff, #e7f9f0);
+            margin: 0;
+            padding: 0;
+            color: #222;
+        }
+
+        header {
+            background-color: #007acc;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 30px;
+            gap: 20px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 15px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.2);
+            width: 280px;
+            text-align: center;
+            padding: 20px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        h2 {
+            color: #007acc;
+        }
+
+        #chart {
+            margin: 40px auto;
+            width: 80%;
+            height: 400px;
+        }
+
+        footer {
+            text-align: center;
+            background-color: #007acc;
+            color: white;
+            padding: 10px;
+            font-size: 0.9em;
+        }
+
+        button {
+            background-color: #007acc;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: #005f99;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        🌞 Solar-Powered EV Charging Station Dashboard ⚡
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>🌤 Temperature</h2>
+            <p id="temp">-- °C</p>
+        </div>
+
+        <div class="card">
+            <h2>🔆 Solar Irradiance (GHI)</h2>
+            <p id="ghi">-- W/m²</p>
+        </div>
+
+        <div class="card">
+            <h2>⚡ Predicted Solar Power</h2>
+            <p id="solarPower">-- kW</p>
+        </div>
+
+        <div class="card">
+            <h2>🔋 Grid Power Required</h2>
+            <p id="gridPower">-- kW</p>
+        </div>
+    </div>
+
+    <div style="text-align:center;">
+        <button onclick="updateData()">🔄 Refresh Data</button>
+    </div>
+
+    <footer>
+        &copy; 2025 Solar EV Charging Project
+    </footer>
+
+    <script>
+    async function updateData() {
+        try {
+            const response = await fetch("http://127.0.0.1:5000/predict");
+            const data = await response.json();
+
+            // Update dashboard values
+            document.getElementById("temp").innerText = data.temp_c + " °C";
+            document.getElementById("ghi").innerText = data.ghi.toFixed(1) + " W/m²";
+            document.getElementById("solarPower").innerText = data.predicted_power_kw.toFixed(2) + " kW";
+
+            // Grid power = desired total (say 5 kW) - solar power
+            const total_needed_kw = 5;
+            const grid_kw = (total_needed_kw - data.predicted_power_kw).toFixed(2);
+            document.getElementById("gridPower").innerText = grid_kw + " kW";
+
+        } catch (error) {
+            console.error("Error fetching data:", error);
+            alert("Unable to fetch live data. Make sure Flask app is running.");
+        }
+    }
+
+    // Auto update every 10 minutes
+    setInterval(updateData, 600000);
+    updateData();
+    </script>
+
+</body>
+</html>
